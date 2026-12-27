@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Garmin Connect IQ](https://img.shields.io/badge/Connect%20IQ-3.3%2B-109AD7.svg)](docs/COMPATIBILITY.md)
-[![Bridge tests](https://img.shields.io/badge/bridge%20tests-25%20passing-brightgreen.svg)](bridge/tests)
+[![Bridge tests](https://img.shields.io/badge/bridge%20tests-27%20passing-brightgreen.svg)](bridge/tests)
 [![Watch profiles](https://img.shields.io/badge/watch%20profiles-107%20builds-informational.svg)](docs/COMPATIBILITY.md)
 
 ![Music Assistant Remote hero](docs/screenshots/hero.png)
@@ -16,7 +16,7 @@ A **Garmin Connect IQ watch app** plus a small self-hosted **HTTPS bridge** that
 - **Now Playing screen** — player name, title (up to two lines), artist, elapsed/total time, progress bar, play/pause state icon, and button hints.
 - **Controls** — START play/pause, DOWN next, UP previous, hold UP for the menu (players, playlists, refresh), BACK exits.
 - **Players menu** — switch between visible, available Music Assistant players (phones, speakers, Chromecast, AirPlay, Sendspin, etc.).
-- **Playlists menu** — fetch library playlists and start one with replace-and-play.
+- **Playlists, Albums, and Tracks quick picks** — fetch library items on demand and start one with replace-and-play; works even when Plex has no traditional playlists.
 - **Garmin App Settings** — enter the bridge URL and token in the Garmin Connect or Connect IQ Store app; no rebuild needed to change servers.
 - **Demo mode** — with no bridge configured, the app shows an interactive sample screen so you can try the UI (play/pause and next/previous work locally).
 - **Broad watch support** — one responsive layout from 208×208 to 466×466, round and rectangular, with per-device launcher icons for **107 color watch products** (Connect IQ API 3.3+). See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
@@ -115,7 +115,7 @@ Garmin App Settings override compile-time `Config.mc` values when present.
 | START / top action button / tap | Play/pause |
 | DOWN | Next track |
 | UP | Previous track |
-| Hold UP (~1 s) / menu behavior | Menu: players, Playlists, Refresh |
+| Hold UP (~1 s) / menu behavior | Menu: players, Playlists, Albums, Tracks, Refresh |
 | BACK | Exit app |
 
 Input uses Garmin's portable `BehaviorDelegate` behaviors, so watches with two buttons or touchscreens map the same actions through their platform gestures (swipe for pages, tap to select, long-press for menu).
@@ -153,13 +153,14 @@ All `/api/v1/*` endpoints require `Authorization: Bearer <BRIDGE_TOKEN>`; `/heal
 | POST | `/api/v1/command?action=play_pause\|next\|previous\|...` | Transport command |
 | POST | `/api/v1/select_player?player_id=` | Select the active player |
 | GET | `/api/v1/playlists?provider=&limit=` | Library playlists |
+| GET | `/api/v1/library?kind=tracks\|albums\|playlists&limit=` | Quick-pick library items (name, subtitle, provider, URI) |
 | GET | `/api/v1/search?q=&limit=` | Search tracks/albums/playlists |
 | POST | `/api/v1/play?uri=&option=replace` | Play a URI on the selected player |
 
 ## Development and tests
 
 ```bash
-# Bridge unit/contract tests (25 tests)
+# Bridge unit/contract tests (27 tests)
 python -m pytest bridge/tests -q
 
 # Build one watch
@@ -181,7 +182,8 @@ Signing keys live in `garmin/keys/` and are gitignored. Back them up securely: l
 
 - [Architecture](docs/ARCHITECTURE.md) — components, data flow, state schema, settings/demo mode, security, failure modes.
 - [Runbook](docs/RUNBOOK.md) — self-hosting guide: Music Assistant sources, bridge deploy, public HTTPS, watch install, YouTube Music notes, troubleshooting.
-- [Publishing to the Garmin Connect IQ Store](docs/PUBLISHING.md) — developer account, `.iq` export, store listing fields/assets, review, beta apps, checklist.
+- [Publishing to the Garmin Connect IQ Store](docs/PUBLISHING.md) — process overview, requirements, assets, review, beta apps.
+- [Store submission runbook](docs/STORE_RUNBOOK.md) — step-by-step operational runbook with checkboxes, commands, listing copy, and review notes for when you are ready to submit.
 - [Compatibility](docs/COMPATIBILITY.md) — all 107 products and layout notes.
 - [Privacy policy](docs/PRIVACY.md) — what data the app and bridge handle.
 - [Research notes](docs/RESEARCH.md) — platform constraints and design choices.

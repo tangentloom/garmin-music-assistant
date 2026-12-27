@@ -45,11 +45,11 @@ The watch never talks to Music Assistant directly. It talks to the bridge over H
 - **Files:**
   - `MusicAssistantApp.mc` — `AppBase`, creates controller/view/delegate, stops the timer on exit, forwards `onSettingsChanged()`.
   - `BridgeSettings.mc` — resolves bridge URL/token from Garmin App Settings (`Application.Properties`) with compile-time `Config.mc` fallback; validates HTTPS URL/token; trims whitespace and trailing slashes.
-  - `BridgeClient.mc` — HTTPS client around `Communications.makeWebRequest`; query-parameter endpoints with `Authorization: Bearer`; `:context` distinguishes state vs. playlist responses.
-  - `MusicController.mc` — state, error, busy/loading flags, 15 s visible-only timer, demo mode (local sample state and controls until configured), settings reload, bridge response routing.
+  - `BridgeClient.mc` — HTTPS client around `Communications.makeWebRequest`; query-parameter endpoints with `Authorization: Bearer`; `:context` distinguishes state vs. playlist/library responses.
+  - `MusicController.mc` — state, error, busy/loading flags, 15 s visible-only timer, demo mode (local sample state, controls, and sample playlists/albums/tracks until configured), settings reload, bridge response routing.
   - `NowPlayingView.mc` — responsive UI drawn from display width/height fractions; built-in fonts stepped down only below 250 px height; two-line title wrapping via `substring` (avoiding `String.split`, which is missing at runtime on some older firmware); ellipsis; progress bar; state icon; demo/setup footer.
   - `NowPlayingDelegate.mc` — portable `BehaviorDelegate`: select → play/pause, next page → next, previous page → previous, menu → root menu, back → exit.
-  - `Menus.mc` — root menu (players, Playlists, Refresh), playlist menu (select → `/play`), message menu.
+  - `Menus.mc` — root menu (players, Playlists, Albums, Tracks, Refresh), playlist/library item menu (select → `/play`, subtitle uses artist/album or provider), message menu.
   - `Config.mc` — **generated and gitignored** compile-time defaults; empty by default.
 - **Resources:** `properties.xml` (`bridge_url`, `bridge_token`), `settings.xml` (Garmin App Settings: URL + password-style token), `strings.xml`, launcher icon drawables.
 - **Network:** GET `/api/v1/state` on show and every 15 s while visible; POST `/command`, `/select_player`, `/play`; GET `/playlists`; one state/command request in flight at a time; polling pauses while a menu is open.
@@ -65,7 +65,7 @@ The watch never talks to Music Assistant directly. It talks to the bridge over H
 - **State formatting:** selected player, visible players (max 12), current track (title ≤80, artist ≤60, album ≤60, duration, clamped elapsed, URI, provider label), next track, and queue flags. Queue state overrides player state when available.
 - **Command mapping:** play/pause/next/previous/volume via official player commands; `/play` uses `player_queues.play_media(..., option=replace)`; waits 0.15–0.4 s for Music Assistant events before returning state.
 - **Errors:** `{"ok":false,"error":"...","code":"..."}` with 400 invalid request, 401 unauthorized, 404 no/unknown player, 502 command failed, 503 Music Assistant unavailable.
-- **Tests:** 14 API contract tests + 11 Music Assistant service tests = 25 tests.
+- **Tests:** 16 API contract tests + 11 Music Assistant service tests = 27 tests.
 
 ### 3. Music Assistant
 
@@ -96,9 +96,9 @@ Keep the Music Assistant UI private. The public bridge endpoint only serves the 
 2. Bridge calls `client.players.play_pause(player_id)`, waits ~0.15 s, returns fresh state.
 3. Watch redraws playing/paused; errors show and the next poll retries.
 
-**Play a playlist**
-1. Hold UP → menu → Playlists → `GET /api/v1/playlists?limit=20`.
-2. Bridge maps provider labels (Plex/YouTube Music) and dedupes URIs.
+**Play a playlist / album / track**
+1. Hold UP → menu → Playlists / Albums / Tracks → `GET /api/v1/playlists?limit=20` or `GET /api/v1/library?kind=albums|tracks&limit=20`.
+2. Bridge maps provider labels (Plex/YouTube Music/Library) and dedupes URIs; items include a display subtitle (artist/album or provider).
 3. Selecting one → `POST /api/v1/play?option=replace&uri=...`; watch pops to Now Playing.
 
 **Switch player**

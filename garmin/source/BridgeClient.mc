@@ -43,6 +43,14 @@ class BridgeClient {
         _request("/api/v1/playlists?limit=20", Communications.HTTP_REQUEST_METHOD_GET, "playlists");
     }
 
+    function getLibrary(kind as Lang.String) as Void {
+        _request(
+            "/api/v1/library?kind=" + Communications.encodeURL(kind) + "&limit=20",
+            Communications.HTTP_REQUEST_METHOD_GET,
+            kind
+        );
+    }
+
     private function _request(path as Lang.String, method as Communications.HttpRequestMethod, kind as Lang.String) as Void {
         var options = {
             :method => method,

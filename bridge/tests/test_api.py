@@ -86,6 +86,14 @@ class FakeGateway:
             {"uri": "ytm://playlist/2", "name": "YT Likes", "provider": "YouTube Music"},
         ][:limit]
 
+    async def library(self, kind: str, limit: int = 20) -> list[dict[str, Any]]:
+        self.calls.append(("library", kind, limit))
+        if kind not in {"tracks", "albums", "playlists"}:
+            raise InvalidRequestError("Unsupported library kind")
+        return [
+            {"uri": f"plex://{kind}/1", "name": f"Sample {kind}", "subtitle": "Artist", "provider": "Plex"}
+        ][:limit]
+
     async def search(self, query: str, limit: int = 8) -> list[dict[str, Any]]:
         self.calls.append(("search", query, limit))
         return [
@@ -182,6 +190,18 @@ def test_playlists_and_search(client: TestClient, fake: FakeGateway) -> None:
     assert search.status_code == 200
     assert search.json()["items"][0]["type"] == "track"
     assert ("search", "daft", 5) in fake.calls
+
+
+def test_library_endpoint(client: TestClient, fake: FakeGateway) -> None:
+    response = client.get("/api/v1/library?kind=albums&limit=2", headers=AUTH)
+    assert response.status_code == 200
+    assert response.json()["kind"] == "albums"
+    assert response.json()["items"][0]["uri"] == "plex://albums/1"
+    assert ("library", "albums", 2) in fake.calls
+
+    bad = client.get("/api/v1/library?kind=bad", headers=AUTH)
+    assert bad.status_code == 400
+    assert bad.json()["code"] == "invalid_request"
 
 
 def test_play_endpoint(client: TestClient, fake: FakeGateway) -> None:

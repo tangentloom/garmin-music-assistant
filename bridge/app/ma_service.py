@@ -85,6 +85,8 @@ class Gateway(Protocol):
         self, provider: str | None = None, limit: int = 20
     ) -> list[dict[str, Any]]: ...
 
+    async def library(self, kind: str, limit: int = 20) -> list[dict[str, Any]]: ...
+
     async def search(self, query: str, limit: int = 8) -> list[dict[str, Any]]: ...
 
 
@@ -114,6 +116,8 @@ def _provider_label(value: Any) -> str:
         return "Plex"
     if "youtube" in low or "ytmusic" in low:
         return "YouTube Music"
+    if low == "library":
+        return "Library"
     if "local" in low:
         return "Local"
     return _short(raw, 28)
@@ -480,6 +484,49 @@ class MusicAssistantService:
                     "uri": uri,
                     "name": _short(getattr(item, "name", "Playlist"), 46),
                     "provider": _provider_label(getattr(item, "provider", "")),
+                }
+            )
+            if len(result) >= limit:
+                break
+        return result
+
+    async def library(self, kind: str, limit: int = 20) -> list[dict[str, Any]]:
+        """Quick-pick items from the Music Assistant library (tracks/albums/playlists)."""
+        normalized = (kind or "").strip().lower()
+        methods = {
+            "tracks": "get_library_tracks",
+            "albums": "get_library_albums",
+            "playlists": "get_library_playlists",
+        }
+        method_name = methods.get(normalized)
+        if method_name is None:
+            raise InvalidRequestError(f"Unsupported library kind: {normalized or 'empty'}")
+        client = self._require_client()
+        try:
+            items = await getattr(client.music, method_name)(limit=max(1, min(limit, 30)))
+        except Exception as exc:  # noqa: BLE001
+            raise CommandFailedError(_short(f"Library request failed: {exc}", 160)) from exc
+
+        result: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for item in items:
+            uri = str(getattr(item, "uri", "") or "")
+            if not uri or uri in seen:
+                continue
+            seen.add(uri)
+            subtitle = _artists_text(item)
+            if not subtitle:
+                album_obj = getattr(item, "album", None)
+                subtitle = _short(getattr(album_obj, "name", "") if album_obj is not None else "", 36)
+            provider = _provider_label(getattr(item, "provider", ""))
+            if not subtitle:
+                subtitle = provider
+            result.append(
+                {
+                    "uri": uri,
+                    "name": _short(getattr(item, "name", "Item"), 46),
+                    "subtitle": _short(subtitle, 36),
+                    "provider": provider,
                 }
             )
             if len(result) >= limit:

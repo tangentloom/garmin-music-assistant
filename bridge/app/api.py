@@ -101,6 +101,13 @@ def create_app(settings: Settings | None = None, gateway: Gateway | None = None)
     ) -> dict[str, Any]:
         return {"ok": True, "items": await service.playlists(provider, limit)}
 
+    @app.get("/api/v1/library", dependencies=auth)
+    async def library(
+        kind: str = Query(default="playlists", max_length=16),
+        limit: int = Query(default=20, ge=1, le=30),
+    ) -> dict[str, Any]:
+        return {"ok": True, "kind": kind, "items": await service.library(kind, limit)}
+
     @app.get("/api/v1/search", dependencies=auth)
     async def search(
         q: str = Query(min_length=1, max_length=120),

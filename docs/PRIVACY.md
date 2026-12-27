@@ -11,7 +11,7 @@ Music Assistant Remote for Garmin consists of a watch app and a self-hosted brid
 ## What the app stores and sends
 
 - **Bridge URL and bridge token** — entered by you in Garmin App Settings (or compiled into a local `Config.mc` for developer builds). They are stored in Garmin's app-properties store on your device/account and sent only to the bridge URL you configure, over HTTPS, as a bearer token.
-- **Music state** — the app requests now-playing state, players, and playlists from your bridge. Responses stay on the watch for display and are not sent anywhere else.
+- **Music state** — the app requests now-playing state, players, playlists, albums, and tracks from your bridge. Responses stay on the watch for display and are not sent anywhere else.
 - **Commands** — play/pause, next/previous, player selection, and playlist/URI playback requests go only to your bridge.
 
 ## What the bridge stores and sends

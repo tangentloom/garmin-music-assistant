@@ -47,8 +47,6 @@ Official references:
 
 ## 5. Possible future work
 
-- More quick-pick surfaces (albums, recently played, search/voice via phone).
-- A Garmin Glance/widget for at-a-glance state.
-- Optional per-user configurable poll interval.
+- Configurable poll interval.
 - Direct Plexamp control or Android media-session control via a companion app if needed.
 - Additional languages and store listing localizations.

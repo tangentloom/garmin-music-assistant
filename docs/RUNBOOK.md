@@ -163,10 +163,10 @@ With no URL/token configured the app shows **demo mode** (interactive sample tra
 | START / top action button / tap | Play/pause |
 | DOWN | Next track |
 | UP | Previous track |
-| Hold UP (~1 s) / menu behavior | Menu: players, Playlists, Refresh |
+| Hold UP (~1 s) / menu behavior | Menu: players, Playlists, Albums, Tracks, Refresh |
 | BACK | Exit app |
 
-Playlists are fetched on demand from Music Assistant library playlists; selecting one replaces the selected player's queue and starts playback. If Plex has no playlists, add some or create playlists in Music Assistant.
+Playlists, albums, and tracks are fetched on demand from the Music Assistant library; selecting one replaces the selected player's queue and starts playback. This works even when Plex has no traditional playlists (the Music Assistant library may report provider `library`; the bridge labels it `Library`).
 
 ## 5. Rollback / removal
 
@@ -192,7 +192,7 @@ Delete the installed `.prg` from `GARMIN\Apps` on the watch to remove the app. R
 | "No players" | No visible/available player in Music Assistant. Un-hide the phone/Sendspin player; wake the phone app. |
 | "Nothing playing" | Selected player has no queue; start music in Music Assistant. |
 | `play_pause` returns 502 | Selected player is idle with no queue; start something or select a playing player. |
-| Playlists empty | Music Assistant library has no playlists (Plex currently has zero by default). Add playlists. |
+| Playlists/Albums/Tracks empty | Music Assistant library has no items of that kind, or the provider is not synced. Add music/playlists and wait for the library sync. |
 | YouTube Music fails/empty | Cookie expired or PO-token service down; re-export cookie, check `ytmusic-pot` `/ping`. |
 | App shows demo mode after install | No bridge URL/token in App Settings or `Config.mc`; configure them. |
 | Watch app stuck after update | Overwrite same `.prg` in `GARMIN\Apps`, unplug USB, relaunch. |

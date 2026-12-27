@@ -2,6 +2,8 @@
 
 Last verified: 2026-12-27. Garmin's developer portal and terms can change; confirm details on the upload page when you submit.
 
+Use this guide for the process overview and requirements. For the hands-on step-by-step submission checklist, use [STORE_RUNBOOK.md](STORE_RUNBOOK.md).
+
 ## 0. Current readiness
 
 What is already in this repo for a store submission:
@@ -68,7 +70,7 @@ The upload form asks for:
 - **App name** — e.g. *Music Assistant Remote* (manifest label is `Music Assistant`; avoid using Garmin trademarks in the app name/icon; do not imply endorsement).
 - **Description** — be specific about requirements. Draft:
 
-  > Control Music Assistant from your Garmin watch. See what's playing, play/pause, skip tracks, switch players, and launch playlists from Plex, YouTube Music, and other Music Assistant sources.
+  > Control Music Assistant from your Garmin watch. See what's playing, play/pause, skip tracks, switch players, and launch playlists, albums, or tracks from Plex, YouTube Music, and other Music Assistant sources.
   >
   > Requires a self-hosted Music Assistant server and the companion open-source HTTPS bridge (free, on GitHub). Enter your bridge URL and token in Garmin Connect → Devices → Apps → Music Assistant → Settings. Without a bridge, the app runs in interactive demo mode so you can explore the screen.
   >

@@ -11,6 +11,7 @@ import pytest
 
 from app.ma_service import (
     CommandFailedError,
+    InvalidRequestError,
     NoPlayerError,
     PlayerNotFoundError,
     MusicAssistantService,
@@ -132,11 +133,24 @@ class QueuesManager:
 
 
 class MusicManager:
-    def __init__(self, playlists: list[Any] | None = None) -> None:
+    def __init__(
+        self,
+        playlists: list[Any] | None = None,
+        albums: list[Any] | None = None,
+        tracks: list[Any] | None = None,
+    ) -> None:
         self._playlists = playlists or []
+        self._albums = albums or []
+        self._tracks = tracks or []
 
     async def get_library_playlists(self, **kwargs: Any) -> list[Any]:
         return self._playlists
+
+    async def get_library_albums(self, **kwargs: Any) -> list[Any]:
+        return self._albums
+
+    async def get_library_tracks(self, **kwargs: Any) -> list[Any]:
+        return self._tracks
 
     async def search(self, **kwargs: Any) -> Any:
         return SimpleNamespace(
@@ -152,11 +166,13 @@ class FakeClient:
         players: list[FakePlayer],
         queue: FakeQueue | None = None,
         playlists: list[Any] | None = None,
+        albums: list[Any] | None = None,
+        tracks: list[Any] | None = None,
     ) -> None:
         self.server_info = SimpleNamespace(server_version="2.11.2", schema_version=44)
         self.players = PlayersManager(players)
         self.player_queues = QueuesManager(queue)
-        self.music = MusicManager(playlists)
+        self.music = MusicManager(playlists, albums, tracks)
 
 
 def make_queue(state: State = State.PLAYING, elapsed: float = 30.0, duration: float = 180) -> FakeQueue:
@@ -297,6 +313,31 @@ async def test_playlists_dedupe_and_label_providers() -> None:
         {"uri": "plex://playlist/1", "name": "Plex Favorites", "provider": "Plex"},
         {"uri": "ytm://playlist/2", "name": "YT Likes", "provider": "YouTube Music"},
     ]
+
+
+@pytest.mark.asyncio
+async def test_library_formats_tracks_albums_playlists_and_rejects_unknown_kind() -> None:
+    track = FakeMedia("Song", uri="plex://track/9", artists=[FakeArtist("Artist A"), FakeArtist("Artist B")])
+    album = SimpleNamespace(uri="plex://album/9", name="Album", provider="plex_abc", artists=[FakeArtist("Band")])
+    playlist = SimpleNamespace(uri="ytm://playlist/9", name="Mix", provider="youtube_inst")
+    client = FakeClient(
+        [FakePlayer("phone-1", "Phone", State.IDLE)],
+        playlists=[playlist],
+        albums=[album],
+        tracks=[track],
+    )
+    service = make_service(client)
+    assert await service.library("tracks") == [
+        {"uri": "plex://track/9", "name": "Song", "subtitle": "Artist A, Artist B", "provider": "Plex"}
+    ]
+    assert await service.library("albums") == [
+        {"uri": "plex://album/9", "name": "Album", "subtitle": "Band", "provider": "Plex"}
+    ]
+    assert await service.library("playlists") == [
+        {"uri": "ytm://playlist/9", "name": "Mix", "subtitle": "YouTube Music", "provider": "YouTube Music"}
+    ]
+    with pytest.raises(InvalidRequestError):
+        await service.library("bad")
 
 
 @pytest.mark.asyncio

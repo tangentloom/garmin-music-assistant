@@ -23,23 +23,38 @@ module Menus {
                 }
             }
         }
-        menu.addItem(new WatchUi.MenuItem("Playlists", "Plex and YouTube Music", "__playlists__", null));
+        menu.addItem(new WatchUi.MenuItem("Playlists", "Music Assistant playlists", "__playlists__", null));
+        menu.addItem(new WatchUi.MenuItem("Albums", "Quick pick from library", "__albums__", null));
+        menu.addItem(new WatchUi.MenuItem("Tracks", "Quick pick from library", "__tracks__", null));
         menu.addItem(new WatchUi.MenuItem("Refresh", "Reload now playing", "__refresh__", null));
         WatchUi.pushView(menu, new RootMenuDelegate(controller), WatchUi.SLIDE_UP);
     }
 
     function showPlaylistMenu(controller as MusicController, items as Lang.Array) as Void {
-        var menu = new WatchUi.Menu2({:title => "Play playlist"});
+        showItemMenu(controller, "Play playlist", items);
+    }
+
+    function showLibraryMenu(controller as MusicController, title as Lang.String, items as Lang.Array) as Void {
+        showItemMenu(controller, title, items);
+    }
+
+    function showItemMenu(controller as MusicController, title as Lang.String, items as Lang.Array) as Void {
+        var menu = new WatchUi.Menu2({:title => title});
         var count = items.size();
         if (count > 20) {
             count = 20;
         }
         for (var i = 0; i < count; i++) {
             var item = items[i];
+            var subtitle = item["provider"].toString();
+            var custom = item["subtitle"];
+            if (custom != null && custom.toString().length() > 0) {
+                subtitle = custom.toString();
+            }
             menu.addItem(
                 new WatchUi.MenuItem(
                     item["name"].toString(),
-                    item["provider"].toString(),
+                    subtitle,
                     item["uri"].toString(),
                     null
                 )
@@ -68,6 +83,16 @@ class RootMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id.equals("__playlists__")) {
             WatchUi.popView(WatchUi.SLIDE_RIGHT);
             _controller.requestPlaylists();
+            return;
+        }
+        if (id.equals("__albums__")) {
+            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+            _controller.requestLibrary("albums");
+            return;
+        }
+        if (id.equals("__tracks__")) {
+            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+            _controller.requestLibrary("tracks");
             return;
         }
         if (id.equals("__refresh__")) {

@@ -12,6 +12,7 @@ class MusicController {
     private var _busy as Lang.Boolean = false;
     private var _loading as Lang.Boolean = false;
     private var _playlistsPending as Lang.Boolean = false;
+    private var _libraryPending as Lang.Boolean = false;
     private var _running as Lang.Boolean = false;
     private var _demo as Lang.Boolean = true;
     private var _demoIndex as Lang.Number = 0;
@@ -138,11 +139,24 @@ class MusicController {
             Menus.showPlaylistMenu(self, _demoPlaylists());
             return;
         }
-        if (_playlistsPending) {
+        if (_playlistsPending || _libraryPending) {
             return;
         }
         _playlistsPending = true;
         _bridge.getPlaylists();
+    }
+
+    function requestLibrary(kind as Lang.String) as Void {
+        var title = kind.equals("albums") ? "Play album" : "Play track";
+        if (_demo) {
+            Menus.showLibraryMenu(self, title, _demoLibrary(kind));
+            return;
+        }
+        if (_playlistsPending || _libraryPending) {
+            return;
+        }
+        _libraryPending = true;
+        _bridge.getLibrary(kind);
     }
 
     function onSettingsChanged() as Void {
@@ -150,6 +164,7 @@ class MusicController {
         _busy = false;
         _loading = false;
         _playlistsPending = false;
+        _libraryPending = false;
         _error = null;
         _state = null;
         if (_demo) {
@@ -184,6 +199,17 @@ class MusicController {
             } else {
                 Menus.showPlaylistMenu(self, items);
             }
+            return;
+        }
+        if (kind.equals("albums") || kind.equals("tracks")) {
+            _libraryPending = false;
+            var title = kind.equals("albums") ? "Play album" : "Play track";
+            var items = data["items"];
+            if (items == null || items.size() == 0) {
+                Menus.showMessage(title, "No " + kind + " found in your Music Assistant library.");
+            } else {
+                Menus.showLibraryMenu(self, title, items);
+            }
         }
     }
 
@@ -191,9 +217,16 @@ class MusicController {
         if (_demo) {
             return;
         }
-        if (kind.equals("playlists")) {
+        if (kind.equals("playlists") || kind.equals("albums") || kind.equals("tracks")) {
             _playlistsPending = false;
-            Menus.showMessage("Playlists", message);
+            _libraryPending = false;
+            var title = "Playlists";
+            if (kind.equals("albums")) {
+                title = "Play album";
+            } else if (kind.equals("tracks")) {
+                title = "Play track";
+            }
+            Menus.showMessage(title, message);
             return;
         }
         _busy = false;
@@ -219,7 +252,7 @@ class MusicController {
     }
 
     function isPlaylistsPending() as Lang.Boolean {
-        return _playlistsPending;
+        return _playlistsPending || _libraryPending;
     }
 
     function isDemoMode() as Lang.Boolean {
@@ -240,6 +273,24 @@ class MusicController {
             {"name" => "Evening Drive", "provider" => "Demo", "uri" => "demo://1"},
             {"name" => "Focus", "provider" => "Demo", "uri" => "demo://2"}
         ];
+    }
+
+    private function _demoLibrary(kind as Lang.String) as Lang.Array {
+        if (kind.equals("tracks")) {
+            return [
+                {"name" => "Neon Skyline", "subtitle" => "Aurora Fields", "provider" => "Demo", "uri" => "demo://0"},
+                {"name" => "Night Drive", "subtitle" => "The Paper Satellites", "provider" => "Demo", "uri" => "demo://1"},
+                {"name" => "Slow Motion", "subtitle" => "Mono Lake", "provider" => "Demo", "uri" => "demo://2"}
+            ];
+        }
+        if (kind.equals("albums")) {
+            return [
+                {"name" => "Demo Album One", "subtitle" => "Aurora Fields", "provider" => "Demo", "uri" => "demo://0"},
+                {"name" => "Demo Album Two", "subtitle" => "Mono Lake", "provider" => "Demo", "uri" => "demo://1"},
+                {"name" => "Demo Album Three", "subtitle" => "The Paper Satellites", "provider" => "Demo", "uri" => "demo://2"}
+            ];
+        }
+        return _demoPlaylists();
     }
 
     private function _demoState() as Lang.Dictionary {
