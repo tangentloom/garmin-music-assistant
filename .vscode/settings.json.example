@@ -1,0 +1,7 @@
+{
+  "monkeyC.javaPath": "C:\\Program Files\\Eclipse Adoptium\\jdk-17.0.21.10002-hotspot",
+  "monkeyC.developerKeyPath": "C:\\Users\\YourName\\garmin-music-assistant\\garmin\\keys\\developer_key.der",
+  "monkeyC.jungleFiles": "garmin/monkey.jungle",
+  "monkeyC.compilerWarnings": true,
+  "monkeyC.typeCheckLevel": "Default"
+}

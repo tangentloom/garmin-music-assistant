@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Garmin: build release (fenix7x)",
+      "type": "shell",
+      "command": "python",
+      "args": ["scripts/build_garmin.py", "--release", "--warn"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Garmin: compile matrix (all products)",
+      "type": "shell",
+      "command": "python",
+      "args": ["scripts/build_matrix.py", "--jobs", "1", "--release"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Garmin: export store .iq",
+      "type": "shell",
+      "command": "python",
+      "args": ["scripts/build_garmin.py", "--export", "--release"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Bridge: run tests",
+      "type": "shell",
+      "command": "python",
+      "args": ["-m", "pytest", "bridge/tests", "-q"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

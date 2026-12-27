@@ -1,0 +1,10 @@
+services:
+  ytmusic-pot:
+    image: brainicism/bgutil-ytdlp-pot-provider:2.0.2-node
+    container_name: ytmusic-pot
+    restart: unless-stopped
+    init: true
+    ports:
+      # Loopback only: Music Assistant runs host-network on the same host and
+      # reaches it at http://127.0.0.1:4416.
+      - "127.0.0.1:4416:4416"

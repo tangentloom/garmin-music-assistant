@@ -1,0 +1,21 @@
+services:
+  garmin-music-bridge:
+    build: ../bridge
+    image: garmin-music-bridge:local
+    container_name: garmin-music-bridge
+    restart: unless-stopped
+    # Host networking lets the bridge reach Music Assistant on 127.0.0.1:8095.
+    # Binding to 127.0.0.1 keeps the bridge off the LAN; expose it through a
+    # public HTTPS endpoint (for example Tailscale Funnel) or a reverse proxy.
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      MA_URL: http://127.0.0.1:8095
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 127.0.0.1
+      - --port
+      - "8787"

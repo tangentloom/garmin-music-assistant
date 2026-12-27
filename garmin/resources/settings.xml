@@ -1,0 +1,10 @@
+<resources>
+    <settings>
+        <setting propertyKey="@Properties.bridge_url" title="@Strings.SettingsBridgeUrlTitle" prompt="@Strings.SettingsBridgeUrlPrompt">
+            <settingConfig type="url" required="true" />
+        </setting>
+        <setting propertyKey="@Properties.bridge_token" title="@Strings.SettingsBridgeTokenTitle" prompt="@Strings.SettingsBridgeTokenPrompt">
+            <settingConfig type="password" required="true" />
+        </setting>
+    </settings>
+</resources>

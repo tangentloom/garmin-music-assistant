@@ -1,0 +1,9 @@
+<resources>
+    <strings>
+        <string id="AppName">Music Assistant</string>
+        <string id="SettingsBridgeUrlTitle">Bridge URL</string>
+        <string id="SettingsBridgeUrlPrompt">Public HTTPS URL of your Music Assistant bridge (for example https://bridge.example.com)</string>
+        <string id="SettingsBridgeTokenTitle">Bridge token</string>
+        <string id="SettingsBridgeTokenPrompt">Bearer token from your bridge configuration (BRIDGE_TOKEN)</string>
+    </strings>
+</resources>

@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local secrets and Garmin signing keys
+.env
+.env.*
+*.der
+*.pem
+*.key
+developer_key*
+secrets/
+docs/access.local.md
+garmin/source/Config.mc
+garmin/bin/
+garmin/*.prg
+garmin/*.iq
+
+# Node / editors / OS
+node_modules/
+.vscode/*
+!.vscode/settings.json.example
+!.vscode/tasks.json.example
+.DS_Store
+Thumbs.db
+
+# Build output
+dist/
+build/
+*.log
+*.tgz
