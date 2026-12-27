@@ -28,7 +28,7 @@ python scripts/build_matrix.py --jobs 1 --release
 
 # Store package: builds all products and signs with garmin/keys/developer_key.der
 python scripts/build_garmin.py --export --release
-# -> garmin/bin/music-assistant.iq (~2.8 MB, 174/174 device builds)
+# -> garmin/bin/music-assistant.iq (~2.9 MB, 174/174 device builds)
 ```
 
 Confirm:
